@@ -13,12 +13,30 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <ProgressProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen 
+            name="game" 
+            options={{ 
+              headerShown: false,
+              presentation: 'card',
+              gestureEnabled: false // Prevent swipe back to avoid accidental navigation
+            }} 
+          />
+          <Stack.Screen 
+            name="results" 
+            options={{ 
+              headerShown: false,
+              presentation: 'card',
+              gestureEnabled: false // Prevent swipe back since game is complete
+            }} 
+          />
+          <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+        </Stack>
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    </ProgressProvider>
   );
 }

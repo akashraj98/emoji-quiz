@@ -1,20 +1,19 @@
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { getResponsiveSpacing, getPlatformShadow } from '@/utils/accessibility';
-import { ANIMATION_PRESETS, createStaggerDelay, getAccessibleAnimationConfig } from '@/utils/animations';
+import { getPlatformShadow, getResponsiveSpacing } from '@/utils/accessibility';
+import { createStaggerDelay, getAccessibleAnimationConfig } from '@/utils/animations';
 import { getEmojiAccessibilityDescription, getEmojiStyle, getOptimalEmojiSize, processEmojisForDisplay } from '@/utils/emoji';
 import React, { useEffect } from 'react';
 import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
-import Animated, { 
-  useAnimatedStyle, 
-  useSharedValue, 
-  withDelay, 
-  withTiming,
-  runOnJS,
-  FadeIn,
-  FadeOut,
-  SlideInUp,
-  BounceIn
+import Animated, {
+    BounceIn,
+    FadeIn,
+    FadeOut,
+    runOnJS,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withTiming
 } from 'react-native-reanimated';
 
 interface AnimatedEmojiDisplayProps {
@@ -180,8 +179,7 @@ export function AnimatedEmojiDisplay({
       minHeight: 44,
     },
     emoji: {
-      fontSize: emojiSize,
-      textAlign: 'center' as const,
+      ...getEmojiStyle(emojiSize),
       color: colors.text,
     },
   });
@@ -191,7 +189,7 @@ export function AnimatedEmojiDisplay({
       style={[styles.wrapper, dynamicStyles.container, containerAnimatedStyle]} 
       testID={testID}
       accessible={true}
-      accessibilityRole={'group' as any}
+      accessibilityRole="none"
       accessibilityLabel={getAccessibilityDescription()}
       accessibilityHint="These emojis are clues to help you guess the answer"
       entering={animateOnMount ? FadeIn.duration(300) : undefined}
@@ -204,7 +202,7 @@ export function AnimatedEmojiDisplay({
             style={[dynamicStyles.emojiContainer, createEmojiAnimatedStyle(index)]}
             testID={`emoji-container-${index}`}
             accessible={true}
-            accessibilityRole={'text' as any}
+            accessibilityRole="none"
             entering={animateOnMount ? BounceIn.delay(index * staggerDelay) : undefined}
           >
             <Text 

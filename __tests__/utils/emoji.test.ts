@@ -1,11 +1,11 @@
 import { Platform } from 'react-native';
 import {
-  getEmojiAccessibilityDescription,
-  getEmojiStyle,
-  getOptimalEmojiSize,
-  isEmojiSupported,
-  normalizeEmoji,
-  processEmojisForDisplay,
+    getEmojiAccessibilityDescription,
+    getEmojiStyle,
+    getOptimalEmojiSize,
+    isEmojiSupported,
+    normalizeEmoji,
+    processEmojisForDisplay,
 } from '../../utils/emoji';
 
 // Mock Platform
@@ -131,7 +131,8 @@ describe('Emoji Utils', () => {
       const style = getEmojiStyle(24) as any;
       
       expect(style.lineHeight).toBeCloseTo(28.8); // 24 * 1.2
-      expect(style.display).toBe('flex');
+      // Note: display property removed for React Native compatibility
+      expect(style.fontSize).toBe(24);
     });
   });
 });

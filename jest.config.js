@@ -10,7 +10,7 @@ module.exports = {
     }],
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|expo|@expo|react-native-web)/)',
+    'node_modules/(?!(react-native|@react-native|expo|@expo|react-native-web|@react-navigation|react-native-reanimated)/)',
   ],
   collectCoverageFrom: [
     '**/*.{ts,tsx}',

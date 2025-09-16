@@ -1,6 +1,7 @@
 import React from 'react';
 import {
     Dimensions,
+    Platform,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -38,7 +39,7 @@ const getCardWidth = () => {
 
 const cardWidth = getCardWidth();
 
-export function CategoryCard({ category, onPress, disabled = false }: CategoryCardProps) {
+export const CategoryCard = React.memo(function CategoryCard({ category, onPress, disabled = false }: CategoryCardProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
   const categoryProgress = useCategoryProgress(category);
@@ -158,7 +159,7 @@ export function CategoryCard({ category, onPress, disabled = false }: CategoryCa
       </View>
     </TouchableOpacity>
   );
-}
+});
 
 function createStyles(colors: typeof Colors.light, disabled: boolean) {
   return StyleSheet.create({

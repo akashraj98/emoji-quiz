@@ -1,9 +1,9 @@
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { getResponsiveSpacing, getPlatformShadow } from '@/utils/accessibility';
+import { getPlatformShadow, getResponsiveSpacing } from '@/utils/accessibility';
 import { getEmojiAccessibilityDescription, getEmojiStyle, getOptimalEmojiSize, processEmojisForDisplay } from '@/utils/emoji';
 import React from 'react';
-import { AccessibilityInfo, Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
 
 interface EmojiDisplayProps {
   emojis: string[];
@@ -13,7 +13,7 @@ interface EmojiDisplayProps {
 
 const { width: screenWidth } = Dimensions.get('window');
 
-export function EmojiDisplay({ emojis, testID, accessibilityHint }: EmojiDisplayProps) {
+export const EmojiDisplay = React.memo(function EmojiDisplay({ emojis, testID, accessibilityHint }: EmojiDisplayProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
 
@@ -92,7 +92,7 @@ export function EmojiDisplay({ emojis, testID, accessibilityHint }: EmojiDisplay
       style={[styles.wrapper, dynamicStyles.container]} 
       testID={testID}
       accessible={true}
-      accessibilityRole="group"
+      accessibilityRole="none"
       accessibilityLabel={getAccessibilityDescription()}
       accessibilityHint="These emojis are clues to help you guess the answer"
     >
@@ -103,7 +103,7 @@ export function EmojiDisplay({ emojis, testID, accessibilityHint }: EmojiDisplay
             style={dynamicStyles.emojiContainer}
             testID={`emoji-container-${index}`}
             accessible={true}
-            accessibilityRole="text"
+            accessibilityRole="none"
           >
             <Text 
               style={dynamicStyles.emoji}
@@ -121,7 +121,7 @@ export function EmojiDisplay({ emojis, testID, accessibilityHint }: EmojiDisplay
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrapper: {

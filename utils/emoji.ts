@@ -96,13 +96,20 @@ export const getOptimalEmojiSize = (baseSize: number, screenWidth: number): numb
  * Process emoji array for consistent display
  */
 export const processEmojisForDisplay = (emojis: string[]): string[] => {
-  return emojis.map(emoji => normalizeEmoji(emoji.trim()));
+  if (!emojis || !Array.isArray(emojis)) {
+    return [];
+  }
+  return emojis.map(emoji => normalizeEmoji(emoji?.trim() || ''));
 };
 
 /**
  * Get emoji accessibility description
  */
 export const getEmojiAccessibilityDescription = (emoji: string): string => {
+  if (!emoji || typeof emoji !== 'string') {
+    return 'emoji';
+  }
+  
   // This would ideally use a comprehensive emoji-to-text mapping
   // For now, we'll provide basic descriptions for common emojis
   const descriptions: Record<string, string> = {
@@ -164,9 +171,6 @@ export const getEmojiStyle = (size: number) => {
     return {
       ...baseStyle,
       lineHeight: size * 1.2,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
     };
   }
   

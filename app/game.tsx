@@ -10,7 +10,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useGameState } from '@/hooks/useGameState';
 import { useProgressActions } from '@/hooks/useProgress';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert,
     SafeAreaView,
@@ -62,7 +62,7 @@ export default function GameScreen() {
     }
   }, [category, difficulty]);
 
-  // Load a new puzzle
+  // Load a new puzzle - memoized to prevent unnecessary re-creation
   const loadNextPuzzle = useCallback(async (cat: Category, diff: Difficulty) => {
     setIsLoading(true);
     try {
@@ -104,7 +104,7 @@ export default function GameScreen() {
     }
   }, [loadPuzzle]);
 
-  // Handle answer submission
+  // Handle answer submission - memoized to prevent re-renders
   const handleAnswerSubmit = useCallback(async (answer: string, isCorrect: boolean) => {
     submitAnswer(answer, isCorrect);
     
@@ -138,13 +138,13 @@ export default function GameScreen() {
     }
   }, [submitAnswer, state.puzzlesCompleted, category, difficulty, nextPuzzle, loadNextPuzzle]);
 
-  // Handle hint usage
+  // Handle hint usage - memoized for performance
   const handleHintUsed = useCallback((hint: string, hintsUsed: number) => {
     useHint();
     // The hint system will handle displaying the hint
   }, [useHint]);
 
-  // Handle game completion
+  // Handle game completion - memoized to prevent unnecessary re-creation
   const handleGameComplete = useCallback(async () => {
     endGame();
     
@@ -168,7 +168,7 @@ export default function GameScreen() {
     });
   }, [endGame, updateProgress, state, category, difficulty]);
 
-  // Handle back navigation
+  // Handle back navigation - memoized for performance
   const handleBackPress = useCallback(() => {
     Alert.alert(
       'Leave Game?',
@@ -190,7 +190,8 @@ export default function GameScreen() {
     );
   }, [endGame]);
 
-  const styles = createStyles(colors);
+  // Memoize styles to prevent recalculation on every render
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   // Show loading state
   if (isLoading || !state.currentPuzzle) {
