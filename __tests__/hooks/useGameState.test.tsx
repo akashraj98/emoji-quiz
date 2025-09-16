@@ -332,13 +332,22 @@ describe('useCurrentPuzzle', () => {
 
 describe('GameProvider', () => {
   it('should throw error when useGameState is used outside provider', () => {
-    // Suppress console.error for this test
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    // Mock console.error to suppress error output during test
+    const originalError = console.error;
+    console.error = jest.fn();
 
-    expect(() => {
-      renderHook(() => useGameState());
-    }).toThrow('useGameState must be used within a GameProvider');
-
-    consoleSpy.mockRestore();
+    try {
+      const { result } = renderHook(() => useGameState());
+      
+      // If we get here, the hook didn't throw during render
+      // Check if there's an error in the result
+      expect(result.error).toBeDefined();
+      expect((result.error as Error)?.message).toBe('useGameState must be used within a GameProvider');
+    } catch (error) {
+      // If renderHook throws, check the error message
+      expect((error as Error).message).toBe('useGameState must be used within a GameProvider');
+    } finally {
+      console.error = originalError;
+    }
   });
 });

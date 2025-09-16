@@ -3,12 +3,12 @@ import { act, renderHook } from '@testing-library/react-hooks';
 import React from 'react';
 import { Category, UserProgress } from '../../data/types';
 import {
-    ProgressProvider,
-    useCategoryProgress,
-    useMilestones,
-    useProgress,
-    useProgressActions,
-    useProgressStats,
+  ProgressProvider,
+  useCategoryProgress,
+  useMilestones,
+  useProgress,
+  useProgressActions,
+  useProgressStats,
 } from '../../hooks/useProgress';
 
 // Mock AsyncStorage
@@ -322,8 +322,22 @@ describe('useProgressActions', () => {
 
 describe('ProgressProvider', () => {
   it('should throw error when useProgress is used outside provider', () => {
-    expect(() => {
-      renderHook(() => useProgress());
-    }).toThrow('useProgress must be used within a ProgressProvider');
+    // Mock console.error to suppress error output during test
+    const originalError = console.error;
+    console.error = jest.fn();
+
+    try {
+      const { result } = renderHook(() => useProgress());
+      
+      // If we get here, the hook didn't throw during render
+      // Check if there's an error in the result
+      expect(result.error).toBeDefined();
+      expect((result.error as Error)?.message).toBe('useProgress must be used within a ProgressProvider');
+    } catch (error) {
+      // If renderHook throws, check the error message
+      expect((error as Error).message).toBe('useProgress must be used within a ProgressProvider');
+    } finally {
+      console.error = originalError;
+    }
   });
 });
