@@ -65,15 +65,15 @@
   - Write component tests for score and progress display
   - _Requirements: 3.2, 3.3, 7.5_
 
-- [ ] 5. Implement hint system functionality
-- [ ] 5.1 Create HintButton component and logic
+- [x] 5. Implement hint system functionality
+- [x] 5.1 Create HintButton component and logic
   - Implement hint button with usage tracking
   - Create progressive hint revelation system
   - Add hint penalty calculation to scoring
   - Write tests for hint system mechanics
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-- [ ] 5.2 Integrate hint system with game state
+- [x] 5.2 Integrate hint system with game state
   - Connect hint usage to game state management
   - Implement hint availability based on puzzle progress
   - Add hint usage to progress tracking
