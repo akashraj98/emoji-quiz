@@ -1,98 +1,266 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { CategoryCard } from '@/components/ui/CategoryCard';
+import { DifficultySelector } from '@/components/ui/DifficultySelector';
+import { Colors } from '@/constants/theme';
+import { Category, Difficulty } from '@/data/types';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useProgressStats } from '@/hooks/useProgress';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
+import {
+  Alert,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function CategorySelectionScreen() {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+  const progressStats = useProgressStats();
+  
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | null>(null);
 
-export default function HomeScreen() {
+  const handleCategorySelect = (category: Category) => {
+    setSelectedCategory(category);
+    // Reset difficulty selection when category changes
+    setSelectedDifficulty(null);
+  };
+
+  const handleDifficultySelect = (difficulty: Difficulty) => {
+    setSelectedDifficulty(difficulty);
+  };
+
+  const handleStartGame = () => {
+    if (!selectedCategory || !selectedDifficulty) {
+      Alert.alert(
+        'Selection Required',
+        'Please select both a category and difficulty level to start playing.',
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+
+    // Navigate to game screen with selected category and difficulty
+    router.push({
+      pathname: '/game',
+      params: {
+        category: selectedCategory,
+        difficulty: selectedDifficulty,
+      },
+    });
+  };
+
+  const styles = createStyles(colors);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.container}>
+      <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header Section */}
+        <View style={styles.header}>
+          <Text style={styles.title}>🎯 Guess the Emoji</Text>
+          <Text style={styles.subtitle}>
+            Choose a category and difficulty to start playing!
+          </Text>
+          
+          {/* Progress Overview */}
+          {!progressStats.isLoading && (
+            <View style={styles.progressOverview}>
+              <View style={styles.statItem}>
+                <Text style={styles.statValue}>{progressStats.totalGamesPlayed}</Text>
+                <Text style={styles.statLabel}>Games Played</Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={styles.statValue}>{progressStats.averageScore}</Text>
+                <Text style={styles.statLabel}>Avg Score</Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={styles.statValue}>{progressStats.totalHintsUsed}</Text>
+                <Text style={styles.statLabel}>Hints Used</Text>
+              </View>
+            </View>
+          )}
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        {/* Category Selection */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Select Category</Text>
+          <View style={styles.categoryGrid}>
+            {Object.values(Category).map((category) => (
+              <CategoryCard
+                key={category}
+                category={category}
+                onPress={handleCategorySelect}
+                disabled={false}
+              />
+            ))}
+          </View>
+        </View>
+
+        {/* Difficulty Selection */}
+        {selectedCategory && (
+          <View style={styles.section}>
+            <DifficultySelector
+              selectedDifficulty={selectedDifficulty}
+              onDifficultySelect={handleDifficultySelect}
+              disabled={false}
+            />
+          </View>
+        )}
+
+        {/* Start Game Button */}
+        {selectedCategory && selectedDifficulty && (
+          <View style={styles.section}>
+            <TouchableOpacity
+              style={styles.startButton}
+              onPress={handleStartGame}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.startButtonText}>
+                🚀 Start Game
+              </Text>
+              <Text style={styles.startButtonSubtext}>
+                {selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} • {selectedDifficulty.charAt(0).toUpperCase() + selectedDifficulty.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Selection Hint */}
+        {!selectedCategory && (
+          <View style={styles.hintContainer}>
+            <Text style={styles.hintText}>
+              👆 Select a category above to get started
+            </Text>
+          </View>
+        )}
+
+        {selectedCategory && !selectedDifficulty && (
+          <View style={styles.hintContainer}>
+            <Text style={styles.hintText}>
+              🎯 Choose your difficulty level to continue
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+function createStyles(colors: typeof Colors.light) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingBottom: 40,
+    },
+    header: {
+      paddingHorizontal: 20,
+      paddingTop: 20,
+      paddingBottom: 30,
+      alignItems: 'center',
+    },
+    title: {
+      fontSize: 32,
+      fontWeight: 'bold',
+      color: colors.text,
+      textAlign: 'center',
+      marginBottom: 8,
+    },
+    subtitle: {
+      fontSize: 16,
+      color: colors.icon,
+      textAlign: 'center',
+      marginBottom: 20,
+      lineHeight: 22,
+    },
+    progressOverview: {
+      flexDirection: 'row',
+      backgroundColor: colors.tint + '10',
+      borderRadius: 16,
+      padding: 16,
+      gap: 20,
+      borderWidth: 1,
+      borderColor: colors.tint + '20',
+    },
+    statItem: {
+      flex: 1,
+      alignItems: 'center',
+    },
+    statValue: {
+      fontSize: 20,
+      fontWeight: 'bold',
+      color: colors.tint,
+      marginBottom: 4,
+    },
+    statLabel: {
+      fontSize: 12,
+      color: colors.icon,
+      textAlign: 'center',
+    },
+    section: {
+      paddingHorizontal: 20,
+      marginBottom: 30,
+    },
+    sectionTitle: {
+      fontSize: 24,
+      fontWeight: '600',
+      color: colors.text,
+      marginBottom: 20,
+      textAlign: 'center',
+    },
+    categoryGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      gap: 16,
+    },
+    startButton: {
+      backgroundColor: colors.tint,
+      borderRadius: 16,
+      padding: 20,
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 4,
+      },
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
+      elevation: 6,
+    },
+    startButtonText: {
+      fontSize: 20,
+      fontWeight: 'bold',
+      color: 'white',
+      marginBottom: 4,
+    },
+    startButtonSubtext: {
+      fontSize: 14,
+      color: 'white',
+      opacity: 0.9,
+    },
+    hintContainer: {
+      paddingHorizontal: 20,
+      alignItems: 'center',
+    },
+    hintText: {
+      fontSize: 16,
+      color: colors.icon,
+      textAlign: 'center',
+      fontStyle: 'italic',
+    },
+  });
+}

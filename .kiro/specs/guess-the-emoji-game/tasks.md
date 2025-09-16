@@ -80,30 +80,30 @@
   - Write integration tests for hint system
   - _Requirements: 6.3, 6.5_
 
-- [ ] 6. Build category selection and navigation
-- [ ] 6.1 Create CategoryCard component
+- [x] 6. Build category selection and navigation
+- [x] 6.1 Create CategoryCard component
   - Implement visual cards for movie, song, and phrase categories
   - Add progress indicators for each category
   - Create category selection interaction handling
   - Write component tests for category selection
   - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 6.2 Implement DifficultySelector component
+- [x] 6.2 Implement DifficultySelector component
   - Create difficulty level selection interface
   - Add visual indicators for easy, medium, hard levels
   - Implement difficulty-based scoring multiplier display
   - Write tests for difficulty selection functionality
   - _Requirements: 7.1, 7.2, 7.3, 7.5_
 
-- [ ] 7. Create main game screens and navigation
-- [ ] 7.1 Implement category selection screen (home tab)
+- [x] 7. Create main game screens and navigation
+- [x] 7.1 Implement category selection screen (home tab)
   - Replace existing index.tsx with category selection interface
   - Integrate CategoryCard and DifficultySelector components
   - Add navigation to game screen with selected category/difficulty
   - Write screen-level tests for category selection flow
   - _Requirements: 2.1, 2.4, 7.1_
 
-- [ ] 7.2 Create main game screen
+- [x] 7.2 Create main game screen
   - Build new game.tsx screen with complete gameplay interface
   - Integrate EmojiDisplay, GuessInput, ScoreDisplay, and HintButton components
   - Implement game flow logic and state management
@@ -111,7 +111,7 @@
   - Write integration tests for complete game flow
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 3.2, 6.1_
 
-- [ ] 7.3 Implement game results screen
+- [x] 7.3 Implement game results screen
   - Create results.tsx screen showing game completion summary
   - Display final score, hints used, and performance metrics
   - Add options to replay category or return to category selection
