@@ -1,10 +1,23 @@
-import { render } from '@testing-library/react';
+import { render } from '@testing-library/react-native';
 import React from 'react';
 import { EmojiDisplay } from '../../components/game/EmojiDisplay';
 
 // Mock the useColorScheme hook
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'light',
+}));
+
+// Mock utility functions
+jest.mock('@/utils/accessibility', () => ({
+  getResponsiveSpacing: (value: number) => value,
+  getPlatformShadow: () => ({ elevation: 3 }),
+}));
+
+jest.mock('@/utils/emoji', () => ({
+  processEmojisForDisplay: (emojis: string[]) => emojis,
+  getOptimalEmojiSize: () => 60,
+  getEmojiStyle: (size: number) => ({ fontSize: size, textAlign: 'center' }),
+  getEmojiAccessibilityDescription: (emoji: string) => `description for ${emoji}`,
 }));
 
 // Complete React Native mock

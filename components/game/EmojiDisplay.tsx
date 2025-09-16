@@ -1,38 +1,36 @@
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { getResponsiveSpacing, getPlatformShadow } from '@/utils/accessibility';
+import { getEmojiAccessibilityDescription, getEmojiStyle, getOptimalEmojiSize, processEmojisForDisplay } from '@/utils/emoji';
 import React from 'react';
-import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
 
 interface EmojiDisplayProps {
   emojis: string[];
   testID?: string;
+  accessibilityHint?: string;
 }
 
 const { width: screenWidth } = Dimensions.get('window');
 
-export function EmojiDisplay({ emojis, testID }: EmojiDisplayProps) {
+export function EmojiDisplay({ emojis, testID, accessibilityHint }: EmojiDisplayProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
 
-  // Calculate responsive emoji size based on screen width and number of emojis
-  const getEmojiSize = () => {
-    const baseSize = 60;
-    const maxSize = 80;
-    const minSize = 40;
-    
-    // Adjust size based on number of emojis and screen width
-    const availableWidth = screenWidth - 80; // Account for padding
-    const emojisPerRow = Math.min(emojis.length, 4);
-    const calculatedSize = Math.floor(availableWidth / emojisPerRow) - 20;
-    
-    return Math.max(minSize, Math.min(maxSize, calculatedSize, baseSize));
-  };
+  // Process emojis for consistent cross-platform display
+  const processedEmojis = processEmojisForDisplay(emojis);
 
-  const emojiSize = getEmojiSize();
+  // Calculate responsive emoji size using utility
+  const baseSize = 60;
+  const emojiSize = getOptimalEmojiSize(baseSize, screenWidth);
+  
+  // Get responsive spacing
+  const containerPadding = getResponsiveSpacing(20);
+  const emojiGap = getResponsiveSpacing(10);
 
   // Determine grid layout
   const getGridLayout = () => {
-    const emojiCount = emojis.length;
+    const emojiCount = processedEmojis.length;
     
     if (emojiCount <= 2) {
       return { columns: emojiCount, rows: 1 };
@@ -47,62 +45,74 @@ export function EmojiDisplay({ emojis, testID }: EmojiDisplayProps) {
 
   const { columns } = getGridLayout();
 
+  // Create accessibility description for screen readers
+  const getAccessibilityDescription = () => {
+    const emojiCount = processedEmojis.length;
+    const emojiDescriptions = processedEmojis.map(emoji => getEmojiAccessibilityDescription(emoji)).join(', ');
+    const baseDescription = `Puzzle with ${emojiCount} emoji clue${emojiCount > 1 ? 's' : ''}: ${emojiDescriptions}`;
+    return accessibilityHint ? `${baseDescription}. ${accessibilityHint}` : baseDescription;
+  };
+
   const dynamicStyles = StyleSheet.create({
     container: {
       backgroundColor: colors.background,
       borderRadius: 16,
-      padding: 20,
-      marginVertical: 10,
-      // Use boxShadow for web compatibility instead of shadow properties
-      ...(Platform.OS === 'web' ? {
-        boxShadow: `0 2px 4px ${colors.text}20`,
-      } : {
-        shadowColor: colors.text,
-        shadowOffset: {
-          width: 0,
-          height: 2,
-        },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
+      padding: containerPadding,
+      marginVertical: getResponsiveSpacing(10),
+      ...getPlatformShadow(3, colors.text),
     },
     emojiGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'center',
       alignItems: 'center',
-      gap: 10,
+      gap: emojiGap,
     },
     emojiContainer: {
-      width: emojiSize + 20,
-      height: emojiSize + 20,
+      width: emojiSize + getResponsiveSpacing(20),
+      height: emojiSize + getResponsiveSpacing(20),
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: colors.background,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: colors.icon + '20',
+      // Ensure minimum touch target for accessibility
+      minWidth: 44,
+      minHeight: 44,
     },
     emoji: {
-      fontSize: emojiSize,
-      textAlign: 'center',
+      ...getEmojiStyle(emojiSize),
+      color: colors.text, // Ensure emoji inherits theme color if needed
     },
   });
 
   return (
-    <View style={[styles.wrapper, dynamicStyles.container]} testID={testID}>
+    <View 
+      style={[styles.wrapper, dynamicStyles.container]} 
+      testID={testID}
+      accessible={true}
+      accessibilityRole="group"
+      accessibilityLabel={getAccessibilityDescription()}
+      accessibilityHint="These emojis are clues to help you guess the answer"
+    >
       <View style={dynamicStyles.emojiGrid}>
-        {emojis.map((emoji, index) => (
+        {processedEmojis.map((emoji, index) => (
           <View 
             key={`emoji-${index}`} 
             style={dynamicStyles.emojiContainer}
             testID={`emoji-container-${index}`}
+            accessible={true}
+            accessibilityRole="text"
           >
             <Text 
               style={dynamicStyles.emoji}
               testID={`emoji-${index}`}
-              accessibilityLabel={`Emoji hint ${index + 1}`}
+              accessibilityLabel={`Emoji clue ${index + 1}: ${getEmojiAccessibilityDescription(emoji)}`}
+              accessibilityHint={`Part ${index + 1} of ${processedEmojis.length} emoji clues`}
+              allowFontScaling={true}
+              adjustsFontSizeToFit={Platform.OS === 'ios'}
+              minimumFontScale={0.8}
             >
               {emoji}
             </Text>

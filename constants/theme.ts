@@ -51,3 +51,42 @@ export const Fonts = Platform.select({
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },
 });
+
+// Animation-friendly theme transitions
+export const ThemeTransitions = {
+  duration: 300,
+  easing: 'ease-in-out',
+} as const;
+
+// Enhanced color palette with semantic colors
+export const SemanticColors = {
+  success: '#4CAF50',
+  error: '#F44336',
+  warning: '#FF9800',
+  info: '#2196F3',
+  hint: '#9C27B0',
+} as const;
+
+// Accessibility-compliant color combinations
+export const AccessibleColors = {
+  light: {
+    highContrast: {
+      text: '#000000',
+      background: '#FFFFFF',
+    },
+    mediumContrast: {
+      text: '#333333',
+      background: '#F5F5F5',
+    },
+  },
+  dark: {
+    highContrast: {
+      text: '#FFFFFF',
+      background: '#000000',
+    },
+    mediumContrast: {
+      text: '#E0E0E0',
+      background: '#121212',
+    },
+  },
+} as const;

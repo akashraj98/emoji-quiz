@@ -4,7 +4,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
 import { Colors } from '../../constants/theme';
 import { CATEGORY_EMOJIS, CATEGORY_NAMES } from '../../data/gameData';
@@ -18,8 +18,25 @@ interface CategoryCardProps {
   disabled?: boolean;
 }
 
-const { width: screenWidth } = Dimensions.get('window');
-const cardWidth = (screenWidth - 60) / 2; // Two cards per row with margins
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
+// Responsive card width calculation
+const getCardWidth = () => {
+  const isTablet = screenWidth >= 768;
+  const isLandscape = screenWidth > screenHeight;
+  
+  if (isTablet) {
+    return isLandscape ? (screenWidth - 120) / 4 : (screenWidth - 90) / 3; // 4 or 3 cards per row on tablet
+  }
+  
+  if (isLandscape && screenWidth >= 600) {
+    return (screenWidth - 90) / 3; // 3 cards per row on landscape phone
+  }
+  
+  return (screenWidth - 60) / 2; // 2 cards per row on portrait phone
+};
+
+const cardWidth = getCardWidth();
 
 export function CategoryCard({ category, onPress, disabled = false }: CategoryCardProps) {
   const colorScheme = useColorScheme();
@@ -41,6 +58,19 @@ export function CategoryCard({ category, onPress, disabled = false }: CategoryCa
     }
   };
 
+  // Create comprehensive accessibility label
+  const getAccessibilityLabel = () => {
+    const statusText = progressPercentage === 100 ? 'completed' : 
+                      progressPercentage > 0 ? 'in progress' : 'new';
+    const scoreText = bestScore > 0 ? `, best score ${bestScore}` : '';
+    return `${categoryName} category, ${progressPercentage}% complete, ${statusText}${scoreText}`;
+  };
+
+  const getAccessibilityHint = () => {
+    if (disabled) return 'This category is currently disabled';
+    return `Double tap to select ${categoryName} category and choose difficulty level`;
+  };
+
   const styles = createStyles(colors, disabled);
 
   return (
@@ -49,19 +79,41 @@ export function CategoryCard({ category, onPress, disabled = false }: CategoryCa
       onPress={handlePress}
       disabled={disabled}
       activeOpacity={0.7}
+      accessible={true}
+      accessibilityRole="button"
+      accessibilityLabel={getAccessibilityLabel()}
+      accessibilityHint={getAccessibilityHint()}
+      accessibilityState={{ disabled }}
     >
       <View style={styles.content}>
         {/* Category Emojis */}
-        <View style={styles.emojiContainer}>
+        <View 
+          style={styles.emojiContainer}
+          accessible={false} // Let parent handle accessibility
+        >
           {categoryEmojis.map((emoji, index) => (
-            <Text key={index} style={styles.emoji}>
+            <Text 
+              key={index} 
+              style={styles.emoji}
+              accessible={false}
+              allowFontScaling={true}
+              adjustsFontSizeToFit={Platform.OS === 'ios'}
+            >
               {emoji}
             </Text>
           ))}
         </View>
         
         {/* Category Name */}
-        <Text style={styles.categoryName}>{categoryName}</Text>
+        <Text 
+          style={styles.categoryName}
+          accessible={false}
+          allowFontScaling={true}
+          numberOfLines={2}
+          adjustsFontSizeToFit={Platform.OS === 'ios'}
+        >
+          {categoryName}
+        </Text>
         
         {/* Progress Section */}
         <View style={styles.progressSection}>

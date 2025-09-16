@@ -3,7 +3,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
 import { Colors } from '../../constants/theme';
 import { getDifficultyInfo } from '../../data/gameData';
@@ -25,12 +25,39 @@ export function DifficultySelector({
   const colors = Colors[colorScheme ?? 'light'];
   
   const difficulties = Object.values(Difficulty);
+  const { width: screenWidth } = Dimensions.get('window');
   
   const styles = createStyles(colors, disabled);
 
+  // Create accessibility announcements
+  const getAccessibilityLabel = (difficulty: Difficulty, isSelected: boolean) => {
+    const difficultyInfo = getDifficultyInfo(difficulty);
+    const selectionState = isSelected ? 'selected' : 'not selected';
+    return `${difficultyInfo.name} difficulty, ${selectionState}, ${difficultyInfo.multiplier}x multiplier, maximum score ${difficultyInfo.maxScore}`;
+  };
+
+  const getAccessibilityHint = (difficulty: Difficulty, isSelected: boolean) => {
+    if (disabled) return 'Difficulty selection is currently disabled';
+    if (isSelected) return 'This difficulty is currently selected';
+    return `Double tap to select ${getDifficultyInfo(difficulty).name} difficulty`;
+  };
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Select Difficulty</Text>
+    <View 
+      style={styles.container}
+      accessible={true}
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Difficulty selection"
+      accessibilityHint="Choose your preferred difficulty level"
+    >
+      <Text 
+        style={styles.title}
+        accessible={true}
+        accessibilityRole="header"
+        allowFontScaling={true}
+      >
+        Select Difficulty
+      </Text>
       
       <View style={styles.optionsContainer}>
         {difficulties.map((difficulty) => {
@@ -48,17 +75,30 @@ export function DifficultySelector({
               onPress={() => !disabled && onDifficultySelect(difficulty)}
               disabled={disabled}
               activeOpacity={0.7}
+              accessible={true}
+              accessibilityRole="radio"
+              accessibilityLabel={getAccessibilityLabel(difficulty, isSelected)}
+              accessibilityHint={getAccessibilityHint(difficulty, isSelected)}
+              accessibilityState={{ 
+                disabled,
+                selected: isSelected,
+                checked: isSelected
+              }}
             >
               <View style={styles.optionContent}>
                 {/* Difficulty Emoji and Name */}
                 <View style={styles.headerRow}>
                   <Text style={styles.difficultyEmoji}>{difficultyInfo.emoji}</Text>
-                  <Text style={[
+                  <Text 
+                  style={[
                     styles.difficultyName,
                     isSelected && styles.selectedText
-                  ]}>
-                    {difficultyInfo.name}
-                  </Text>
+                  ]}
+                  accessible={false}
+                  allowFontScaling={true}
+                >
+                  {difficultyInfo.name}
+                </Text>
                 </View>
                 
                 {/* Description */}
