@@ -1,6 +1,6 @@
-import { Colors } from '@/constants/theme';
+import { Colors, Shadows } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { getPlatformShadow, getResponsiveSpacing } from '@/utils/accessibility';
+import { getResponsiveSpacing } from '@/utils/accessibility';
 import { getEmojiAccessibilityDescription, getEmojiStyle, getOptimalEmojiSize, processEmojisForDisplay } from '@/utils/emoji';
 import React from 'react';
 import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
@@ -55,11 +55,13 @@ export const EmojiDisplay = React.memo(function EmojiDisplay({ emojis, testID, a
 
   const dynamicStyles = StyleSheet.create({
     container: {
-      backgroundColor: colors.background,
-      borderRadius: 16,
+      backgroundColor: colors.backgroundSecondary || colors.background,
+      borderRadius: 24,
       padding: containerPadding,
       marginVertical: getResponsiveSpacing(10),
-      ...getPlatformShadow(3, colors.text),
+      ...Shadows.large,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
     emojiGrid: {
       flexDirection: 'row',
@@ -73,17 +75,21 @@ export const EmojiDisplay = React.memo(function EmojiDisplay({ emojis, testID, a
       height: emojiSize + getResponsiveSpacing(20),
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.icon + '20',
+      backgroundColor: colors.surface || colors.background,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: colors.tint + '20',
       // Ensure minimum touch target for accessibility
       minWidth: 44,
       minHeight: 44,
+      ...Shadows.small,
     },
     emoji: {
       ...getEmojiStyle(emojiSize),
-      color: colors.text, // Ensure emoji inherits theme color if needed
+      color: colors.text,
+      textShadowColor: colors.tint + '30',
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 2,
     },
   });
 

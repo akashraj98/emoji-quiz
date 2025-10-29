@@ -5,25 +5,41 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#6366f1'; // Modern indigo
+const tintColorDark = '#a855f7'; // Modern purple
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#1f2937',
+    background: '#ffffff',
+    backgroundSecondary: '#f8fafc',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: '#6b7280',
+    tabIconDefault: '#9ca3af',
     tabIconSelected: tintColorLight,
+    // Game-specific colors
+    success: '#10b981',
+    error: '#ef4444',
+    warning: '#f59e0b',
+    accent: '#ec4899',
+    surface: '#f1f5f9',
+    border: '#e2e8f0',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#f9fafb',
+    background: '#0f172a',
+    backgroundSecondary: '#1e293b',
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: '#94a3b8',
+    tabIconDefault: '#64748b',
     tabIconSelected: tintColorDark,
+    // Game-specific colors
+    success: '#059669',
+    error: '#dc2626',
+    warning: '#d97706',
+    accent: '#db2777',
+    surface: '#334155',
+    border: '#475569',
   },
 };
 
@@ -60,11 +76,49 @@ export const ThemeTransitions = {
 
 // Enhanced color palette with semantic colors
 export const SemanticColors = {
-  success: '#4CAF50',
-  error: '#F44336',
-  warning: '#FF9800',
-  info: '#2196F3',
-  hint: '#9C27B0',
+  success: '#10b981',
+  error: '#ef4444',
+  warning: '#f59e0b',
+  info: '#3b82f6',
+  hint: '#8b5cf6',
+} as const;
+
+// Gradient definitions for modern UI
+export const Gradients = {
+  primary: ['#6366f1', '#8b5cf6'],
+  success: ['#10b981', '#059669'],
+  error: ['#ef4444', '#dc2626'],
+  warning: ['#f59e0b', '#d97706'],
+  accent: ['#ec4899', '#db2777'],
+  surface: {
+    light: ['#ffffff', '#f8fafc'],
+    dark: ['#1e293b', '#0f172a'],
+  },
+} as const;
+
+// Shadow presets for consistent elevation
+export const Shadows = {
+  small: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  medium: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  large: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 8,
+  },
 } as const;
 
 // Accessibility-compliant color combinations

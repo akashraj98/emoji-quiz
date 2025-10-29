@@ -1,13 +1,13 @@
 import React from 'react';
 import {
-    Dimensions,
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  Dimensions,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import { Colors } from '../../constants/theme';
+import { Colors, Shadows } from '../../constants/theme';
 import { CATEGORY_EMOJIS, CATEGORY_NAMES } from '../../data/gameData';
 import { Category } from '../../data/types';
 import { useColorScheme } from '../../hooks/use-color-scheme';
@@ -17,29 +17,19 @@ interface CategoryCardProps {
   category: Category;
   onPress: (category: Category) => void;
   disabled?: boolean;
+  isSelected?: boolean;
 }
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
-// Responsive card width calculation
+// Responsive card width calculation for carousel
 const getCardWidth = () => {
-  const isTablet = screenWidth >= 768;
-  const isLandscape = screenWidth > screenHeight;
-  
-  if (isTablet) {
-    return isLandscape ? (screenWidth - 120) / 4 : (screenWidth - 90) / 3; // 4 or 3 cards per row on tablet
-  }
-  
-  if (isLandscape && screenWidth >= 600) {
-    return (screenWidth - 90) / 3; // 3 cards per row on landscape phone
-  }
-  
-  return (screenWidth - 60) / 2; // 2 cards per row on portrait phone
+  return screenWidth * 0.8; // 80% of screen width for carousel cards
 };
 
 const cardWidth = getCardWidth();
 
-export const CategoryCard = React.memo(function CategoryCard({ category, onPress, disabled = false }: CategoryCardProps) {
+export const CategoryCard = React.memo(function CategoryCard({ category, onPress, disabled = false, isSelected = false }: CategoryCardProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
   const categoryProgress = useCategoryProgress(category);
@@ -72,14 +62,14 @@ export const CategoryCard = React.memo(function CategoryCard({ category, onPress
     return `Double tap to select ${categoryName} category and choose difficulty level`;
   };
 
-  const styles = createStyles(colors, disabled);
+  const styles = createStyles(colors, disabled, isSelected);
 
   return (
     <TouchableOpacity
       style={styles.container}
       onPress={handlePress}
       disabled={disabled}
-      activeOpacity={0.7}
+      activeOpacity={0.8}
       accessible={true}
       accessibilityRole="button"
       accessibilityLabel={getAccessibilityLabel()}
@@ -106,15 +96,22 @@ export const CategoryCard = React.memo(function CategoryCard({ category, onPress
         </View>
         
         {/* Category Name */}
-        <Text 
-          style={styles.categoryName}
-          accessible={false}
-          allowFontScaling={true}
-          numberOfLines={2}
-          adjustsFontSizeToFit={Platform.OS === 'ios'}
-        >
-          {categoryName}
-        </Text>
+        <View style={styles.categoryNameContainer}>
+          <Text 
+            style={styles.categoryName}
+            accessible={false}
+            allowFontScaling={true}
+            numberOfLines={2}
+            adjustsFontSizeToFit={Platform.OS === 'ios'}
+          >
+            {categoryName}
+          </Text>
+          {isSelected && (
+            <View style={styles.selectedIndicator}>
+              <Text style={styles.selectedIcon}>✓</Text>
+            </View>
+          )}
+        </View>
         
         {/* Progress Section */}
         <View style={styles.progressSection}>
@@ -161,25 +158,32 @@ export const CategoryCard = React.memo(function CategoryCard({ category, onPress
   );
 });
 
-function createStyles(colors: typeof Colors.light, disabled: boolean) {
+function createStyles(colors: typeof Colors.light, disabled: boolean, isSelected: boolean) {
   return StyleSheet.create({
     container: {
       width: cardWidth,
-      backgroundColor: colors.background,
-      borderRadius: 16,
-      padding: 16,
+      backgroundColor: isSelected ? colors.tint + '15' : colors.background,
+      borderRadius: 20,
+      padding: 20,
       marginBottom: 16,
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3,
-      borderWidth: 1,
-      borderColor: colors.icon + '20',
+      ...Shadows.medium,
+      borderWidth: isSelected ? 3 : 1,
+      borderColor: isSelected ? colors.tint : colors.border,
       opacity: disabled ? 0.6 : 1,
+      // Add subtle gradient-like effect with multiple backgrounds
+      ...(Platform.OS === 'ios' && {
+        shadowColor: isSelected ? colors.tint : colors.text,
+        shadowOpacity: isSelected ? 0.3 : 0.1,
+      }),
+      // Enhanced shadow for selected state
+      ...(isSelected && {
+        shadowColor: colors.tint,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.4,
+        shadowRadius: 16,
+        elevation: 12,
+        transform: [{ scale: 1.02 }], // Slightly larger when selected
+      }),
     },
     content: {
       alignItems: 'center',
@@ -191,14 +195,46 @@ function createStyles(colors: typeof Colors.light, disabled: boolean) {
       gap: 4,
     },
     emoji: {
-      fontSize: 24,
+      fontSize: 28,
+      textShadowColor: colors.tint + '20',
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 2,
+    },
+    categoryNameContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 16,
+      minHeight: 28,
     },
     categoryName: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: colors.text,
-      marginBottom: 16,
+      fontSize: 20,
+      fontWeight: '700',
+      color: isSelected ? colors.tint : colors.text,
       textAlign: 'center',
+      letterSpacing: 0.5,
+      flex: 1,
+    },
+    selectedIndicator: {
+      position: 'absolute',
+      right: -8,
+      top: -8,
+      backgroundColor: colors.tint,
+      borderRadius: 12,
+      width: 24,
+      height: 24,
+      justifyContent: 'center',
+      alignItems: 'center',
+      shadowColor: colors.tint,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 4,
+    },
+    selectedIcon: {
+      color: 'white',
+      fontSize: 14,
+      fontWeight: '900',
     },
     progressSection: {
       width: '100%',
@@ -221,6 +257,11 @@ function createStyles(colors: typeof Colors.light, disabled: boolean) {
       height: '100%',
       backgroundColor: colors.tint,
       borderRadius: 3,
+      shadowColor: colors.tint,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.3,
+      shadowRadius: 2,
+      elevation: 2,
     },
     progressText: {
       fontSize: 12,
@@ -249,37 +290,43 @@ function createStyles(colors: typeof Colors.light, disabled: boolean) {
       alignItems: 'center',
     },
     completedBadge: {
-      backgroundColor: '#4CAF50',
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
+      backgroundColor: colors.success,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 16,
+      ...Shadows.small,
     },
     completedText: {
       color: 'white',
-      fontSize: 10,
-      fontWeight: '600',
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 0.3,
     },
     inProgressBadge: {
-      backgroundColor: '#FF9800',
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
+      backgroundColor: colors.warning,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 16,
+      ...Shadows.small,
     },
     inProgressText: {
       color: 'white',
-      fontSize: 10,
-      fontWeight: '600',
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 0.3,
     },
     newBadge: {
       backgroundColor: colors.tint,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 16,
+      ...Shadows.small,
     },
     newText: {
       color: 'white',
-      fontSize: 10,
-      fontWeight: '600',
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 0.3,
     },
   });
 }

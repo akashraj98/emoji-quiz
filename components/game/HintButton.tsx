@@ -48,50 +48,56 @@ export function HintButton({ onHintUsed, testID }: HintButtonProps) {
   const dynamicStyles = StyleSheet.create({
     button: {
       backgroundColor: isEnabled 
-        ? (isPressed ? colors.tint + '20' : colors.tint + '10')
+        ? (isPressed ? colors.tint + '30' : colors.surface || colors.background)
         : colors.icon + '20',
       borderColor: isEnabled ? colors.tint : colors.icon,
       borderWidth: 2,
-      borderRadius: 12,
-      paddingVertical: 12,
-      paddingHorizontal: 20,
+      borderRadius: 16,
+      paddingVertical: 16,
+      paddingHorizontal: 24,
       alignItems: 'center',
       justifyContent: 'center',
-      minHeight: 60,
+      minHeight: 72,
       // Use boxShadow for web compatibility
       ...(Platform.OS === 'web' ? {
         boxShadow: isEnabled 
-          ? `0 2px 8px ${colors.tint}20`
-          : `0 1px 4px ${colors.icon}10`,
+          ? `0 4px 12px ${colors.tint}25`
+          : `0 2px 6px ${colors.icon}15`,
       } : {
         shadowColor: isEnabled ? colors.tint : colors.icon,
         shadowOffset: {
           width: 0,
-          height: isEnabled ? 2 : 1,
+          height: isEnabled ? 4 : 2,
         },
-        shadowOpacity: isEnabled ? 0.2 : 0.1,
-        shadowRadius: isEnabled ? 4 : 2,
-        elevation: isEnabled ? 3 : 1,
+        shadowOpacity: isEnabled ? 0.25 : 0.15,
+        shadowRadius: isEnabled ? 8 : 4,
+        elevation: isEnabled ? 6 : 2,
       }),
     },
     buttonText: {
       color: isEnabled ? colors.tint : colors.icon,
-      fontSize: 16,
-      fontWeight: '600',
-      marginBottom: 2,
+      fontSize: 18,
+      fontWeight: '700',
+      marginBottom: 4,
+      letterSpacing: 0.3,
     },
     buttonSubtext: {
       color: isEnabled ? colors.tint + '80' : colors.icon + '60',
-      fontSize: 12,
-      fontWeight: '500',
+      fontSize: 14,
+      fontWeight: '600',
     },
     hintsContainer: {
-      marginTop: 16,
-      padding: 12,
-      backgroundColor: colors.background,
-      borderRadius: 8,
+      marginTop: 20,
+      padding: 16,
+      backgroundColor: colors.surface || colors.background,
+      borderRadius: 16,
       borderWidth: 1,
-      borderColor: colors.icon + '20',
+      borderColor: colors.border,
+      shadowColor: colors.text,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 4,
+      elevation: 2,
     },
     hintItem: {
       flexDirection: 'row',

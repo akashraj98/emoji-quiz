@@ -7,14 +7,18 @@ import { useProgressStats } from '@/hooks/useProgress';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  Alert,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Dimensions,
+    FlatList,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
+
+const { width: screenWidth } = Dimensions.get('window');
 
 export default function CategorySelectionScreen() {
   const colorScheme = useColorScheme();
@@ -92,16 +96,28 @@ export default function CategorySelectionScreen() {
         {/* Category Selection */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Select Category</Text>
-          <View style={styles.categoryGrid}>
-            {Object.values(Category).map((category) => (
+          <Text style={styles.carouselHint}>← Swipe to explore categories →</Text>
+          <FlatList
+            data={Object.values(Category)}
+            renderItem={({ item: category }) => (
               <CategoryCard
                 key={category}
                 category={category}
                 onPress={handleCategorySelect}
                 disabled={false}
+                isSelected={selectedCategory === category}
               />
-            ))}
-          </View>
+            )}
+            keyExtractor={(item) => item}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryCarousel}
+            snapToInterval={screenWidth * 0.8 + 16} // Card width + margin
+            snapToAlignment="start"
+            decelerationRate="fast"
+            ItemSeparatorComponent={() => <View style={{ width: 16 }} />}
+            style={styles.categoryFlatList}
+          />
         </View>
 
         {/* Difficulty Selection */}
@@ -133,11 +149,20 @@ export default function CategorySelectionScreen() {
           </View>
         )}
 
+        {/* Selection Status */}
+        {selectedCategory && (
+          <View style={styles.selectionStatus}>
+            <Text style={styles.selectionText}>
+              ✨ Selected: <Text style={styles.selectionCategory}>{selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)}</Text>
+            </Text>
+          </View>
+        )}
+
         {/* Selection Hint */}
         {!selectedCategory && (
           <View style={styles.hintContainer}>
             <Text style={styles.hintText}>
-              👆 Select a category above to get started
+              👆 Swipe and tap to select a category
             </Text>
           </View>
         )}
@@ -158,7 +183,7 @@ function createStyles(colors: typeof Colors.light) {
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: colors.backgroundSecondary || colors.background,
     },
     scrollView: {
       flex: 1,
@@ -168,89 +193,139 @@ function createStyles(colors: typeof Colors.light) {
     },
     header: {
       paddingHorizontal: 20,
-      paddingTop: 20,
-      paddingBottom: 30,
+      paddingTop: 30,
+      paddingBottom: 40,
       alignItems: 'center',
+      backgroundColor: colors.background,
+      borderBottomLeftRadius: 24,
+      borderBottomRightRadius: 24,
+      shadowColor: colors.text,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 4,
     },
     title: {
-      fontSize: 32,
-      fontWeight: 'bold',
+      fontSize: 36,
+      fontWeight: '900',
       color: colors.text,
       textAlign: 'center',
-      marginBottom: 8,
+      marginBottom: 12,
+      letterSpacing: -0.5,
+      textShadowColor: colors.tint + '20',
+      textShadowOffset: { width: 0, height: 2 },
+      textShadowRadius: 4,
     },
     subtitle: {
-      fontSize: 16,
+      fontSize: 18,
       color: colors.icon,
       textAlign: 'center',
-      marginBottom: 20,
-      lineHeight: 22,
+      marginBottom: 24,
+      lineHeight: 24,
+      fontWeight: '500',
     },
     progressOverview: {
       flexDirection: 'row',
-      backgroundColor: colors.tint + '10',
-      borderRadius: 16,
-      padding: 16,
+      backgroundColor: colors.surface || colors.background,
+      borderRadius: 20,
+      padding: 20,
       gap: 20,
-      borderWidth: 1,
+      borderWidth: 2,
       borderColor: colors.tint + '20',
+      shadowColor: colors.tint,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 4,
     },
     statItem: {
       flex: 1,
       alignItems: 'center',
     },
     statValue: {
-      fontSize: 20,
-      fontWeight: 'bold',
+      fontSize: 24,
+      fontWeight: '900',
       color: colors.tint,
-      marginBottom: 4,
+      marginBottom: 6,
+      letterSpacing: -0.5,
     },
     statLabel: {
-      fontSize: 12,
+      fontSize: 13,
       color: colors.icon,
       textAlign: 'center',
+      fontWeight: '600',
+      letterSpacing: 0.3,
     },
     section: {
       paddingHorizontal: 20,
-      marginBottom: 30,
+      marginBottom: 32,
     },
     sectionTitle: {
-      fontSize: 24,
-      fontWeight: '600',
+      fontSize: 28,
+      fontWeight: '800',
       color: colors.text,
-      marginBottom: 20,
+      marginBottom: 12,
       textAlign: 'center',
+      letterSpacing: -0.3,
     },
-    categoryGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'space-between',
-      gap: 16,
+    carouselHint: {
+      fontSize: 14,
+      color: colors.icon,
+      textAlign: 'center',
+      marginBottom: 20,
+      fontStyle: 'italic',
+      opacity: 0.8,
+    },
+    categoryFlatList: {
+      flexGrow: 0,
+    },
+    categoryCarousel: {
+      paddingHorizontal: 20,
+      paddingVertical: 10,
     },
     startButton: {
       backgroundColor: colors.tint,
-      borderRadius: 16,
-      padding: 20,
+      borderRadius: 20,
+      padding: 24,
       alignItems: 'center',
-      shadowColor: '#000',
+      shadowColor: colors.tint,
       shadowOffset: {
         width: 0,
-        height: 4,
+        height: 6,
       },
-      shadowOpacity: 0.2,
-      shadowRadius: 8,
-      elevation: 6,
+      shadowOpacity: 0.3,
+      shadowRadius: 12,
+      elevation: 8,
+      borderWidth: 1,
+      borderColor: colors.tint,
     },
     startButtonText: {
-      fontSize: 20,
-      fontWeight: 'bold',
+      fontSize: 22,
+      fontWeight: '900',
       color: 'white',
-      marginBottom: 4,
+      marginBottom: 6,
+      letterSpacing: 0.5,
     },
     startButtonSubtext: {
-      fontSize: 14,
+      fontSize: 15,
       color: 'white',
-      opacity: 0.9,
+      opacity: 0.95,
+      fontWeight: '600',
+    },
+    selectionStatus: {
+      paddingHorizontal: 20,
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    selectionText: {
+      fontSize: 18,
+      color: colors.text,
+      textAlign: 'center',
+      fontWeight: '600',
+    },
+    selectionCategory: {
+      color: colors.tint,
+      fontWeight: '700',
     },
     hintContainer: {
       paddingHorizontal: 20,
